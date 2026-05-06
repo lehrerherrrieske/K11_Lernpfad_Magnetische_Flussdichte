@@ -9,7 +9,7 @@ const courseConfig = {
 
 const tasksConfig = {
     1: {
-        title: 'Station 1: TEST Der "Festival-Bass"',
+        title: 'Station 1: Der "Festival-Bass"',
         image: '../images/step01_pic01.jpg', // Passe den Pfad ggf. an dein Bild an
         description: 'Ein moderner Hochleistungs-Subwoofer für ein Open-Air-Festival muss enorme Luftmassen bewegen, um einen spürbaren Bass zu erzeugen. Das Herzstück ist der Linearantrieb: Eine Schwingspule, die in einem starken permanenten Magnetfeld sitzt.',
         list: [
