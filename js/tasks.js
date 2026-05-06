@@ -20,8 +20,8 @@ const tasksConfig = {
         ],
         hints: [
             { text: '<strong>Tipp 1:</strong> Wandle den Durchmesser in Meter um ($0,1~m$). Die effektive Länge berechnet sich aus $s = N \\cdot Umfang$. Der Umfang ist $\\pi \\cdot d$.', delay: 0 },
-            { text: '<strong>Tipp 2:</strong> Nutze die Formel für die Lorentzkraft: $F = B \\cdot I \\cdot s$.', delay: 60 },
-            { text: '<strong>Tipp 3:</strong> Um die Kraft mit einer Gewichtskraft zu vergleichen, nutze $F_G = m \\cdot g$ (mit Ortsfaktor $g \\approx 9,81~m/s^2$).', delay: 60 }
+            { text: '<strong>Tipp 2:</strong> Nutze die Formel für die Lorentzkraft: $F = B \\cdot I \\cdot s$.', delay: 180 },
+            { text: '<strong>Tipp 3:</strong> Um die Kraft mit einer Gewichtskraft zu vergleichen, nutze $F_G = m \\cdot g$ (mit Ortsfaktor $g \\approx 9,81~m/s^2$).', delay: 180 }
         ],
         questions: [
             { 
@@ -54,8 +54,8 @@ const tasksConfig = {
         ],
         hints: [
             { text: '<strong>Tipp 1:</strong> Stelle die Lorentzkraft-Formel $F = B \\cdot I \\cdot l$ nach der magnetischen Flussdichte $B$ um.', delay: 0 },
-            { text: '<strong>Tipp 2:</strong> Setze die Werte ein: $B = \\frac{F}{I \\cdot l}$.', delay: 60 },
-            { text: '<strong>Tipp 3:</strong> Vergleiche dein berechnetes $B$ mit den $3~T$ des MRTs.', delay: 60 }
+            { text: '<strong>Tipp 2:</strong> Setze die Werte ein: $B = \\frac{F}{I \\cdot l}$.', delay: 180 },
+            { text: '<strong>Tipp 3:</strong> Vergleiche dein berechnetes $B$ mit den $3~T$ des MRTs.', delay: 180 }
         ],
         questions: [
             { 
@@ -86,8 +86,8 @@ const tasksConfig = {
         ],
         hints: [
             { text: '<strong>Tipp 1:</strong> Wandle $\\mu T$ (Mikrotesla) in Tesla um: $20\\mu T = 20 \\cdot 10^{-6} T$. Rechne dann $F = B \\cdot I \\cdot l$.', delay: 0 },
-            { text: '<strong>Tipp 2:</strong> Nutze die Drei-Finger-Regel der rechten Hand: Daumen in Stromrichtung (Ost), Zeigefinger in Magnetfeldrichtung (Nord). Wohin zeigt der Mittelfinger?', delay: 60 },
-            { text: '<strong>Tipp 3:</strong> Um die Kraft einschätzen zu können, berechne die Gewichtskraft des Kabels: $F_G = 1.000~kg \\cdot 9,81~m/s^2 = 9.810~N$.', delay: 60 }
+            { text: '<strong>Tipp 2:</strong> Nutze die Drei-Finger-Regel der rechten Hand: Daumen in Stromrichtung (Ost), Zeigefinger in Magnetfeldrichtung (Nord). Wohin zeigt der Mittelfinger?', delay: 180 },
+            { text: '<strong>Tipp 3:</strong> Um die Kraft einschätzen zu können, berechne die Gewichtskraft des Kabels: $F_G = 1.000~kg \\cdot 9,81~m/s^2 = 9.810~N$.', delay: 180 }
         ],
         questions: [
             { 
