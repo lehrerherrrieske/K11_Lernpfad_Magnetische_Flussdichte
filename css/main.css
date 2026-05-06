@@ -1,0 +1,137 @@
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; display: flex; height: 100vh; background-color: #f4f7f6; }
+.app-container { display: flex; width: 100%; }
+
+/* Sidebar & Pfad */
+.path-sidebar { width: 300px; padding: 40px; background: #ffffff; box-shadow: 2px 0 10px rgba(0,0,0,0.05); }
+.path-container { margin-top: 30px; padding-left: 20px; border-left: 4px dashed #cbd5e1; /* Die gepunktete Linie */ position: relative; }
+
+/* Knotenpunkte (Nodes) */
+.path-node { margin-bottom: 50px; position: relative; padding-left: 30px; font-weight: bold; color: #64748b; transition: all 0.3s ease; }
+.path-node::before {
+    content: ''; position: absolute; left: -28px; top: -5px; width: 24px; height: 24px;
+    border-radius: 50%; background: #cbd5e1; border: 4px solid #fff; transition: all 0.3s ease;
+}
+
+/* Zustände der Knotenpunkte */
+.path-node.completed { color: #10b981; }
+.path-node.completed::before { background: #10b981; }
+
+.path-node.active { color: #3b82f6; font-size: 1.1em; }
+.path-node.active::before { background: #3b82f6; box-shadow: 0 0 10px rgba(59, 130, 246, 0.5); }
+
+.path-node.locked { opacity: 0.5; }
+
+/* iFrame Layout */
+.task-viewer { flex-grow: 1; padding: 20px; display: flex; justify-content: center; align-items: center; }
+#task-frame { width: 100%; max-width: 900px; height: 90%; background: #fff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+
+/* --- Neue Klassen für Klickbarkeit --- */
+
+/* Freigeschaltete Knotenpunkte (abgeschlossen oder aktiv) */
+.path-node.clickable {
+    cursor: pointer;
+}
+
+/* Hover-Effekt für freigeschaltete Knotenpunkte */
+.path-node.clickable:hover {
+    color: #3b82f6;
+}
+.path-node.clickable:hover::before {
+    border-color: #3b82f6;
+    box-shadow: 0 0 8px rgba(59, 130, 246, 0.3);
+}
+
+/* Gesperrte Knotenpunkte signalisieren, dass sie nicht klickbar sind */
+.path-node.locked {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* --- Farbvariablen (Hell/Dunkel) --- */
+:root {
+    --bg-main: #f4f7f6;
+    --bg-sidebar: #ffffff;
+    --text-main: #333333;
+    --text-muted: #64748b;
+    --border-dashed: #cbd5e1;
+    --node-bg: #cbd5e1;
+    --node-border: #ffffff;
+    --iframe-bg: #ffffff;
+    --shadow-color: rgba(0,0,0,0.05);
+}
+
+body.dark-theme {
+    --bg-main: #0f172a;       /* Dunkles Blau-Grau */
+    --bg-sidebar: #1e293b;    /* Etwas helleres Blau-Grau */
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --border-dashed: #475569;
+    --node-bg: #475569;
+    --node-border: #1e293b;
+    --iframe-bg: #1e293b;
+    --shadow-color: rgba(0,0,0,0.3);
+}
+
+/* --- Grundlayout --- */
+body { 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    margin: 0; display: flex; height: 100vh; 
+    background-color: var(--bg-main); 
+    color: var(--text-main);
+    transition: background-color 0.3s ease, color 0.3s ease; /* Weicher Übergang */
+}
+.app-container { display: flex; width: 100%; }
+
+/* --- Sidebar --- */
+.path-sidebar { 
+    width: 300px; padding: 40px; 
+    background: var(--bg-sidebar); 
+    box-shadow: 2px 0 10px var(--shadow-color); 
+    transition: background-color 0.3s ease;
+}
+.path-container { 
+    margin-top: 30px; padding-left: 20px; 
+    border-left: 4px dashed var(--border-dashed); 
+    position: relative; 
+}
+
+/* --- Theme Button --- */
+.theme-switch-wrapper { text-align: right; margin-bottom: 20px; }
+.theme-btn {
+    background: transparent; border: 1px solid var(--border-dashed);
+    color: var(--text-main); padding: 8px 12px;
+    border-radius: 20px; cursor: pointer; font-size: 0.9em;
+    transition: all 0.3s;
+}
+.theme-btn:hover { background: var(--border-dashed); }
+
+/* --- Knotenpunkte (Nodes) --- */
+.path-node { 
+    margin-bottom: 50px; position: relative; padding-left: 30px; 
+    font-weight: bold; color: var(--text-muted); transition: all 0.3s ease; 
+}
+.path-node::before {
+    content: ''; position: absolute; left: -28px; top: -5px; width: 24px; height: 24px;
+    border-radius: 50%; background: var(--node-bg); border: 4px solid var(--node-border); 
+    transition: all 0.3s ease;
+}
+
+.path-node.completed { color: #10b981; }
+.path-node.completed::before { background: #10b981; }
+
+.path-node.active { color: #3b82f6; font-size: 1.1em; }
+.path-node.active::before { background: #3b82f6; box-shadow: 0 0 10px rgba(59, 130, 246, 0.5); }
+
+.path-node.locked { opacity: 0.5; cursor: not-allowed; }
+.path-node.clickable { cursor: pointer; }
+.path-node.clickable:hover { color: #3b82f6; }
+.path-node.clickable:hover::before { border-color: #3b82f6; box-shadow: 0 0 8px rgba(59, 130, 246, 0.3); }
+
+/* --- iFrame Layout --- */
+.task-viewer { flex-grow: 1; padding: 20px; display: flex; justify-content: center; align-items: center; }
+#task-frame { 
+    width: 100%; max-width: 900px; height: 90%; 
+    background: var(--iframe-bg); border-radius: 12px; 
+    box-shadow: 0 4px 20px var(--shadow-color); 
+    transition: background-color 0.3s ease;
+}

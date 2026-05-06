@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Aufgabe</title>
+    <style>
+        :root { --bg-task: #ffffff; --text-task: #333333; --hint-bg: #e0f2fe; --hint-border: #0ea5e9; --input-bg: #ffffff; --input-text: #333333; --input-border: #ccc; }
+        body.dark-theme { --bg-task: #1e293b; --text-task: #f8fafc; --hint-bg: #0f172a; --hint-border: #3b82f6; --input-bg: #334155; --input-text: #f8fafc; --input-border: #475569; }
+        body { padding: 30px; font-family: sans-serif; line-height: 1.6; background-color: var(--bg-task); color: var(--text-task); transition: background-color 0.3s, color 0.3s; }
+        .task-image { max-width: 100%; height: auto; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .differentiation-box { background: var(--hint-bg); border-left: 4px solid var(--hint-border); padding: 15px; margin: 15px 0; display: none; }
+        
+        /* Formular Styling */
+        .input-group { margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px dashed var(--input-border); }
+        .input-group:last-child { border-bottom: none; }
+        .input-label { font-weight: bold; margin-bottom: 8px; display: inline-block; }
+        input[type="number"], input[type="text"] { padding: 8px; width: 100%; max-width: 200px; background-color: var(--input-bg); color: var(--input-text); border: 1px solid var(--input-border); border-radius: 4px; }
+        .unit-label { margin-left: 8px; font-weight: bold; }
+        
+        /* Checkbox & Radio Styling */
+        .option-group { margin-top: 5px; margin-bottom: 5px; display: flex; align-items: center; }
+        .option-group input { margin-right: 10px; transform: scale(1.2); }
+        .option-group label { cursor: pointer; }
+
+        button { padding: 10px 15px; background: #3b82f6; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 1em; }
+        button:hover { background: #2563eb; }
+        button.hilfe-btn { background: #f59e0b; margin-bottom: 10px; }
+        button.hilfe-btn:hover { background: #d97706; }
+        
+        .feedback { margin-top: 15px; font-weight: bold; font-size: 1.1em; }
+        .timer-text { font-style: italic; opacity: 0.8; margin-top: 10px; font-size: 0.9em; }
+        .hint-section { margin-top: 15px; padding-top: 10px; border-top: 1px solid rgba(0,0,0,0.1); }
+        body.dark-theme .hint-section { border-top: 1px solid rgba(255,255,255,0.1); }
+    </style>
+
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };</script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../js/tasks.js"></script>
+</head>
+<body>
+
+    <div id="content-container"></div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const currentStep = parseInt(urlParams.get('step')) || 1;
+        const taskData = tasksConfig[currentStep];
+
+        // Timer Variablen
+        let hintsStarted = false;
+        let currentHintIndex = 0;
+        let activeTimer = null;
+
+        if (taskData) renderTask();
+        else document.getElementById('content-container').innerHTML = "<h2>Aufgabe nicht gefunden</h2>";
+
+        function renderTask() {
+            const container = document.getElementById('content-container');
+            let html = `<h2>${taskData.title}</h2>`;
+            if (taskData.image) html += `<img src="${taskData.image}" alt="Task Image" class="task-image">`;
+            html += `<p>${taskData.description}</p>`;
+            html += `<ul>${taskData.list.map(item => `<li>${item}</li>`).join('')}</ul>`;
+
+            // Tipps Bereich generieren
+            if (taskData.hints && taskData.hints.length > 0) {
+                html += `<button class="hilfe-btn" onclick="toggleHints()">Tipps anzeigen</button>`;
+                html += `<div class="differentiation-box" id="hint-box">`;
+                
+                taskData.hints.forEach((hint, index) => {
+                    // Der eigentliche Tipp (versteckt)
+                    html += `<div id="hint-content-${index}" class="hint-section" style="display: none;">${hint.text}</div>`;
+                    // Der Timer-Text für diesen Tipp (versteckt)
+                    if (hint.delay > 0) {
+                        html += `<div id="hint-locked-${index}" class="timer-text" style="display: none;">
+                            Tipp ${index + 1} wird in <span id="hint-timer-${index}">--:--</span> freigeschaltet...
+                        </div>`;
+                    }
+                });
+                html += `</div>`;
+            }
+
+            // Fragen generieren
+            html += `<div style="margin-top: 30px;">`;
+            taskData.questions.forEach(q => {
+                html += `<div class="input-group"><span class="input-label">${q.label}</span><br>`;
+                
+                if (q.type === 'number') {
+                    html += `<input type="number" id="${q.id}" step="${q.step || 'any'}">`;
+                    if (q.unit) html += `<span class="unit-label">${q.unit}</span>`;
+                } 
+                else if (q.type === 'text') {
+                    html += `<input type="text" id="${q.id}">`;
+                } 
+                else if (q.type === 'single-choice') {
+                    q.options.forEach((opt, i) => {
+                        html += `<div class="option-group">
+                            <input type="radio" id="${q.id}_${i}" name="${q.id}" value="${opt}">
+                            <label for="${q.id}_${i}">${opt}</label>
+                        </div>`;
+                    });
+                } 
+                else if (q.type === 'multiple-choice') {
+                    q.options.forEach((opt, i) => {
+                        html += `<div class="option-group">
+                            <input type="checkbox" id="${q.id}_${i}" name="${q.id}" value="${opt}">
+                            <label for="${q.id}_${i}">${opt}</label>
+                        </div>`;
+                    });
+                }
+                html += `</div>`;
+            });
+            
+            html += `<button onclick="checkAnswers()">Lösungen prüfen</button>`;
+            html += `</div>`;
+            html += `<div class="feedback" id="feedback-msg"></div>`;
+
+            container.innerHTML = html;
+            if (window.MathJax && window.MathJax.typesetPromise) window.MathJax.typesetPromise([container]);
+        }
+
+        // --- TIPP & TIMER LOGIK ---
+        function toggleHints() {
+            const hintBox = document.getElementById('hint-box');
+            if (hintBox.style.display === 'block') {
+                hintBox.style.display = 'none';
+            } else {
+                hintBox.style.display = 'block';
+                if (!hintsStarted) {
+                    hintsStarted = true;
+                    processNextHint();
+                }
+            }
+        }
+
+        function processNextHint() {
+            if (currentHintIndex >= taskData.hints.length) return; // Alle Tipps gezeigt
+            
+            const hint = taskData.hints[currentHintIndex];
+            
+            if (hint.delay === 0) {
+                // Sofort anzeigen
+                document.getElementById(`hint-content-${currentHintIndex}`).style.display = 'block';
+                currentHintIndex++;
+                processNextHint(); // Gehe direkt zum nächsten Tipp (z.B. um dessen Timer zu starten)
+            } else {
+                // Timer starten
+                const lockedDiv = document.getElementById(`hint-locked-${currentHintIndex}`);
+                const displaySpan = document.getElementById(`hint-timer-${currentHintIndex}`);
+                lockedDiv.style.display = 'block';
+                
+                startTimer(hint.delay, displaySpan, () => {
+                    lockedDiv.style.display = 'none';
+                    document.getElementById(`hint-content-${currentHintIndex}`).style.display = 'block';
+                    currentHintIndex++;
+                    processNextHint(); // Wenn Timer abläuft, starte den nächsten
+                });
+            }
+        }
+
+        function startTimer(durationSeconds, displayElement, onComplete) {
+            let timer = durationSeconds;
+            
+            function updateDisplay() {
+                let minutes = parseInt(timer / 60, 10);
+                let seconds = parseInt(timer % 60, 10);
+                minutes = minutes < 10 ? "0" + minutes : minutes;
+                seconds = seconds < 10 ? "0" + seconds : seconds;
+                displayElement.textContent = minutes + ":" + seconds;
+            }
+            
+            updateDisplay(); // Sofort einmal aktualisieren
+            
+            activeTimer = setInterval(function () {
+                if (--timer < 0) {
+                    clearInterval(activeTimer);
+                    onComplete();
+                } else {
+                    updateDisplay();
+                }
+            }, 1000);
+        }
+
+        // --- VALIDIERUNGS LOGIK ---
+        function checkAnswers() {
+            let allCorrect = true;
+
+            taskData.questions.forEach(q => {
+                if (q.type === 'number') {
+                    const val = parseFloat(document.getElementById(q.id).value);
+                    if (q.validation.type === 'range') {
+                        if (isNaN(val) || val < q.validation.min || val > q.validation.max) allCorrect = false;
+                    } else if (q.validation.type === 'exact') {
+                        if (val !== q.validation.value) allCorrect = false;
+                    }
+                } 
+                else if (q.type === 'text') {
+                    const val = document.getElementById(q.id).value.trim().toLowerCase();
+                    if (val !== q.validation.value.toLowerCase()) allCorrect = false;
+                } 
+                else if (q.type === 'single-choice') {
+                    const checked = document.querySelector(`input[name="${q.id}"]:checked`);
+                    if (!checked || checked.value !== q.validation.value) allCorrect = false;
+                } 
+                else if (q.type === 'multiple-choice') {
+                    const checkedValues = Array.from(document.querySelectorAll(`input[name="${q.id}"]:checked`)).map(cb => cb.value);
+                    const requiredValues = q.validation.value;
+                    // Prüft, ob exakt die gleiche Anzahl angekreuzt ist und ob alle Pflicht-Werte dabei sind
+                    if (checkedValues.length !== requiredValues.length || !requiredValues.every(v => checkedValues.includes(v))) {
+                        allCorrect = false;
+                    }
+                }
+            });
+
+            const feedback = document.getElementById('feedback-msg');
+            if (allCorrect) {
+                feedback.style.color = "green";
+                feedback.innerText = taskData.successMessage;
+                setTimeout(() => { window.parent.postMessage({ action: "task_completed", step: currentStep }, "*"); }, 2500);
+            } else {
+                feedback.style.color = "red";
+                feedback.innerText = taskData.errorMessage;
+            }
+        }
+
+        // Dark Mode synchronisieren
+        window.addEventListener("message", (event) => {
+            if (event.data && event.data.action === "theme_changed") {
+                if (event.data.theme === "dark") document.body.classList.add("dark-theme"); 
+                else document.body.classList.remove("dark-theme"); 
+            }
+        });
+    </script>
+</body>
+</html>

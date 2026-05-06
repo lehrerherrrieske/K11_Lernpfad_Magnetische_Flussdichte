@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Lernpfad Abgeschlossen</title>
+    <style>
+        :root { --bg-task: #ffffff; --text-task: #333333; }
+        body.dark-theme { --bg-task: #1e293b; --text-task: #f8fafc; }
+        
+        body { 
+            padding: 40px; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            line-height: 1.6; 
+            background-color: var(--bg-task); 
+            color: var(--text-task); 
+            transition: background-color 0.3s, color 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 80vh;
+            text-align: center;
+        }
+
+        .success-icon { font-size: 80px; margin-bottom: 20px; }
+        h1 { color: #10b981; font-size: 2.5em; margin-bottom: 10px; }
+        p { font-size: 1.2em; max-width: 600px; }
+
+        .reset-btn {
+            margin-top: 40px; padding: 12px 25px; background: #3b82f6; color: white;
+            border: none; border-radius: 8px; font-size: 1.1em; cursor: pointer;
+            transition: background 0.3s;
+        }
+        .reset-btn:hover { background: #2563eb; }
+    </style>
+    
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <!-- NEU: Wir laden die Konfigurationsdatei -->
+    <script src="../js/tasks.js"></script>
+</head>
+<body>
+
+    <!-- Diese Container werden vom Skript gefüllt -->
+    <div class="success-icon" id="final-icon">🏆</div>
+    <h1 id="final-title">Geschafft!</h1>
+    <p id="final-text">Lernpfad abgeschlossen.</p>
+
+    <button class="reset-btn" id="reset-btn" onclick="resetPath()">Neustart</button>
+
+    <script>
+        // 1. Inhalte aus der tasks.js laden
+        document.addEventListener("DOMContentLoaded", () => {
+            if (typeof courseConfig !== 'undefined') {
+                document.getElementById('final-icon').innerHTML = courseConfig.finalSuccessIcon || "🏆";
+                document.getElementById('final-title').innerHTML = courseConfig.finalSuccessTitle || "Herzlichen Glückwunsch!";
+                document.getElementById('final-text').innerHTML = courseConfig.finalSuccessText || "Du hast alle Stationen erfolgreich gemeistert.";
+                document.getElementById('reset-btn').innerHTML = courseConfig.resetButtonText || "Lernpfad neu starten";
+            }
+        });
+
+        // 2. Konfetti-Animation beim Laden
+        window.onload = function() {
+            var duration = 3 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            function randomInRange(min, max) { return Math.random() * (max - min) + min; }
+
+            var interval = setInterval(function() {
+                var timeLeft = animationEnd - Date.now();
+                if (timeLeft <= 0) return clearInterval(interval);
+
+                var particleCount = 50 * (timeLeft / duration);
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+        };
+
+        // 3. Reset-Funktion
+        function resetPath() {
+            localStorage.removeItem('unlockedStep');
+            window.parent.location.reload();
+        }
+
+        // 4. Dark Mode synchronisieren
+        window.addEventListener("message", (event) => {
+            if (event.data && event.data.action === "theme_changed") {
+                if (event.data.theme === "dark") document.body.classList.add("dark-theme"); 
+                else document.body.classList.remove("dark-theme"); 
+            }
+        });
+    </script>
+</body>
+</html>
